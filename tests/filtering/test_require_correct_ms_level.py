@@ -11,6 +11,8 @@ TEST_CASES = [
     ({"ms_level": "MS3"}, 2, True),
     ({"ms_level": "MS2"}, 3, True),
     ({"ms_type": "MS2"}, 2, False),  # Check that key conversions are used
+    ({"ms_level": 2}, 2, False),
+    ({"ms_level": 3}, 2, True),
 ]
 
 
@@ -58,3 +60,17 @@ def test_require_correct_ms_level_collection_multiple_rows():
     assert filtered is not collection
     assert len(filtered) == 2
     assert filtered.metadata["ms_level"].tolist() == ["MS2", "MS2"]
+
+
+def test_require_correct_ms_level_collection_integers_with_missing_values():
+    collection = SpectraCollection(
+        [
+            SpectrumBuilder().with_metadata({"ms_level": 2, "compound_name": "a"}).build(),
+            SpectrumBuilder().with_metadata({"ms_level": 1, "compound_name": "b"}).build(),
+            SpectrumBuilder().with_metadata({"compound_name": "c"}).build(),
+        ]
+    )
+
+    filtered = require_correct_ms_level(collection, required_ms_level=2)
+
+    assert filtered.metadata["compound_name"].tolist() == ["a"]

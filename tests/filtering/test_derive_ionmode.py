@@ -1,4 +1,5 @@
 import pytest
+from matchms import SpectraCollection
 from matchms.filtering import derive_ionmode
 from tests.run_spectrum_and_collection import run_filter_as_spectrum_or_collection
 from ..builder_spectrum import SpectrumBuilder
@@ -83,6 +84,18 @@ def test_derive_ionmode_conflicting_charge_and_adduct_keeps_original_ionmode(as_
     )
 
     assert spectrum.get("ionmode") is None
+
+
+def test_derive_ionmode_collection_with_numeric_metadata_only():
+    # Without any text column, pandas casts a metadata row to float.
+    spectra = [
+        SpectrumBuilder().with_metadata({"precursor_mz": 100.5, "charge": 1}).build(),
+        SpectrumBuilder().with_metadata({"precursor_mz": 200.5, "charge": -2}).build(),
+    ]
+
+    collection = derive_ionmode(SpectraCollection(spectra))
+
+    assert collection.metadata["ionmode"].tolist() == ["positive", "negative"]
 
 
 def test_derive_ionmode_empty_spectrum():

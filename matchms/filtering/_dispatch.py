@@ -298,7 +298,8 @@ def metadata_requirement_filter(
     ):
         target = collection.copy() if clone else collection
 
-        metadata = target.metadata
+        # Object dtype keeps integers: apply() casts rows of numeric columns to float.
+        metadata = target.metadata.astype(object)
 
         keep_mask = metadata.apply(
             lambda row: bool(

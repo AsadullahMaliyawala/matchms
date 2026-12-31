@@ -31,6 +31,31 @@ def collection(sample_spectra):
     return SpectraCollection(sample_spectra, mz_precision=0.01)
 
 
+@pytest.mark.parametrize("key", [0, (0, slice(50.0, 150.0))], ids=["row", "row and mz range"])
+def test_getitem_keeps_integers_with_numeric_metadata_only(key):
+    spectrum = (
+        SpectrumBuilder()
+        .with_mz(np.array([100.0]))
+        .with_intensities(np.array([1.0]))
+        .with_metadata({"precursor_mz": 100.5, "charge": 1, "ms_level": 2})
+        .build()
+    )
+
+    metadata = SpectraCollection([spectrum])[key].metadata
+
+    assert metadata == {"precursor_mz": 100.5, "charge": 1, "ms_level": 2}
+    assert isinstance(metadata["charge"], int)
+    assert isinstance(metadata["ms_level"], int)
+
+
+def test_strict_harmonization_keeps_integers_with_numeric_metadata_only():
+    spectrum = SpectrumBuilder().with_metadata({"precursor_mz": 100.5, "ms_level": 2}).build()
+
+    strict = SpectraCollection([spectrum]).harmonize_metadata_types(strict_harmonize=True)
+
+    assert pd.api.types.is_integer_dtype(strict.metadata["ms_level"])
+
+
 def test_getitem_slice(collection):
     sub_col = collection[0:2]
 

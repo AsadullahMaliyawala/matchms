@@ -155,7 +155,8 @@ def apply_metadata_row_filter(
     if metadata.shape[1] == 0:
         row_iter = ((index, {}) for index in metadata.index)
     else:
-        row_iter = metadata.iterrows()
+        # Object dtype keeps integers: iterrows() casts rows of numeric columns to float.
+        row_iter = metadata.astype(object).iterrows()
 
     for _, row in row_iter:
         row_metadata = metadata_row_to_dict(row)

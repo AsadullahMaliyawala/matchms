@@ -234,12 +234,20 @@ class SpectraCollection(Sequence[Spectrum]):
 
         return arr.astype(np.int64)
 
+    def _metadata_from_row(self, idx: int) -> dict:
+        """Return the metadata of one spectrum as plain Python values."""
+        row = self._metadata.iloc[idx]
+        if row.dtype != object:
+            # Without text columns, iloc[idx] casts the integers of a row to float.
+            row = self._metadata.iloc[[idx]].astype(object).iloc[0]
+        return MetadataCollection.row_to_dict(row)
+
     def _spectrum_from_row(self, idx: int) -> Spectrum:
         mz, intensities = self._fragments.get_row(int(idx))
         return Spectrum(
             mz=mz,
             intensities=intensities,
-            metadata=MetadataCollection.row_to_dict(self._metadata.iloc[int(idx)]),
+            metadata=self._metadata_from_row(int(idx)),
             metadata_harmonization=False,
         )
 
@@ -268,7 +276,7 @@ class SpectraCollection(Sequence[Spectrum]):
                 return Spectrum(
                     mz=mz,
                     intensities=intensities,
-                    metadata=MetadataCollection.row_to_dict(self._metadata.iloc[row_idx]),
+                    metadata=self._metadata_from_row(row_idx),
                     metadata_harmonization=False,
                 )
 

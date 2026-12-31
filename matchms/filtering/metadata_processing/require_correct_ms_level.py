@@ -22,7 +22,11 @@ def _require_correct_ms_level(metadata, required_ms_level: int = 2) -> bool:
         ``None``. SpectraCollection input is returned with non-matching rows
         removed.
     """
-    ms_level = as_string_or_none(metadata.get("ms_level"))
+    ms_level = metadata.get("ms_level")
+    if isinstance(ms_level, float) and ms_level.is_integer():
+        # Integer columns with missing values are stored as float in a SpectraCollection.
+        ms_level = int(ms_level)
+    ms_level = as_string_or_none(ms_level)
 
     return ms_level in (f"MS{required_ms_level}", str(required_ms_level))
 

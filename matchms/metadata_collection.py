@@ -164,7 +164,8 @@ def harmonize_metadata_types(
     # Full Spectrum-compatible semantic harmonization.
     records = []
 
-    for _, row in harmonized.iterrows():
+    # Object dtype keeps integers: iterrows() casts rows of numeric columns to float.
+    for _, row in harmonized.astype(object).iterrows():
         row_dict = metadata_row_to_dict(row)
 
         row_metadata = Metadata(row_dict)

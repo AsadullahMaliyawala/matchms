@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unpublished
 
 ### Fixed
+- Integer metadata such as `charge` and `ms_level` is no longer read as float from a `SpectraCollection`, so `derive_ionmode` and `require_correct_ms_level` give the same result as for `Spectrum` objects [#1087](https://github.com/matchms/matchms/issues/1087).
 - Corrected wrong order of mz_power and intensity_power in `CosineBlink` [#1060](https://github.com/matchms/matchms/pull/1060).
 
 ## [1.0.0] - 2026-11-19
